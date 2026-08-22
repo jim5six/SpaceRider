@@ -1888,26 +1888,29 @@ unsigned long animationTime = (CurrentTime - AttractModeStartTime);
       AttractModeStartTime = CurrentTime;
     }
 
-    byte switchHit;
-    while ((switchHit = RPU_PullFirstFromSwitchStack()) != SWITCH_STACK_EMPTY) {
-        if (switchHit == SW_CREDIT_RESET) {
-            DebugPrint("RunAttractMode", "SW_CREDIT_RESET from switch stack");
-            if (AddPlayer(true)) returnState = MACHINE_STATE_INIT_GAMEPLAY;
-        }
-        else if (switchHit == SW_COIN_1 || switchHit == SW_COIN_2 || switchHit == SW_COIN_3) {
-            AddCoinToAudit(SwitchToChuteNum(switchHit));
-            AddCoin(SwitchToChuteNum(switchHit));
-        }
-        else if (switchHit == SW_SELF_TEST_SWITCH && (CurrentTime - GetLastSelfTestChangedTime()) > 250) {
+    if (SwitchStackTransientCheck() == true) {
+        DebugPrint("RunAttractMode", "!--- Switch stack transient, new game CANELLED ---!");
+        ClearSwitchStack();
+    } else {
+
+        byte switchHit;
+        while ((switchHit = RPU_PullFirstFromSwitchStack()) != SWITCH_STACK_EMPTY) {
+            if (switchHit == SW_CREDIT_RESET) {
+                DebugPrint("RunAttractMode", "SW_CREDIT_RESET from switch stack");
+                if (AddPlayer(true)) returnState = MACHINE_STATE_INIT_GAMEPLAY;
+            } else if (switchHit == SW_COIN_1 || switchHit == SW_COIN_2 || switchHit == SW_COIN_3) {
+                AddCoinToAudit(SwitchToChuteNum(switchHit));
+                AddCoin(SwitchToChuteNum(switchHit));
+            } else if (switchHit == SW_SELF_TEST_SWITCH && (CurrentTime - GetLastSelfTestChangedTime()) > 250) {
 #if (RPU_MPU_ARCHITECTURE < 10)
-            returnState = MACHINE_STATE_TEST_LAMPS;
+                returnState = MACHINE_STATE_TEST_LAMPS;
 #else
-            returnState = MACHINE_STATE_TEST_BOOT;
+                returnState = MACHINE_STATE_TEST_BOOT;
 #endif
-            SetLastSelfTestChangedTime(CurrentTime);
-        }
-        else {
-            DebugPrint("RunAttractMode", "Non-credit reset hit: %d", switchHit);
+                SetLastSelfTestChangedTime(CurrentTime);
+            } else {
+                DebugPrint("RunAttractMode", "Non-credit reset hit: %d", switchHit);
+            }
         }
     }
 
