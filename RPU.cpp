@@ -1368,11 +1368,11 @@ void PushToSwitchStack(byte switchNumber) {
   }
 }
 
-bool SwitchStackTransientCheck() {
+bool RPU_SwitchStackTransientCheck() {
     return (SpaceLeftOnSwitchStack() < 50);
 }
 
-void ClearSwitchStack() {
+void RPU_ClearSwitchStack() {
     SwitchStackFirst = SwitchStackLast;
 }
 

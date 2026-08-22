@@ -1888,9 +1888,9 @@ unsigned long animationTime = (CurrentTime - AttractModeStartTime);
       AttractModeStartTime = CurrentTime;
     }
 
-    if (SwitchStackTransientCheck() == true) {
+    if (RPU_SwitchStackTransientCheck() == true) {
         DebugPrint("RunAttractMode", "!--- Switch stack transient, new game CANELLED ---!");
-        ClearSwitchStack();
+        RPU_ClearSwitchStack();
     } else {
 
         byte switchHit;
