@@ -148,6 +148,7 @@ TimedSolenoidEntry TimedSolenoidStack[TIMED_SOLENOID_STACK_SIZE] = {0, 0, 0, 0, 
 
 #define SWITCH_STACK_SIZE   60
 #define SWITCH_STACK_EMPTY  0xFF
+#define SWITCH_STACK_MAX   10     //Max switches that can be waiting on the stack at once
 volatile byte SwitchStackFirst;
 volatile byte SwitchStackLast;
 volatile byte SwitchStack[SWITCH_STACK_SIZE];
@@ -1346,6 +1347,10 @@ int SpaceLeftOnSwitchStack() {
   return (SwitchStackFirst - SwitchStackLast) - 1;
 }
 
+int SwitchStackCount() {
+  return (SWITCH_STACK_SIZE - SpaceLeftOnSwitchStack());
+}
+
 void PushToSwitchStack(byte switchNumber) {
   //if ((switchNumber>=MAX_NUM_SWITCHES && switchNumber!=SW_SELF_TEST_SWITCH)) return;
   if (switchNumber==SWITCH_STACK_EMPTY) return;
@@ -1365,6 +1370,14 @@ void PushToSwitchStack(byte switchNumber) {
   if (SwitchStackLast==SWITCH_STACK_SIZE) {
     // If the end index is off the end, then wrap
     SwitchStackLast = 0;
+  }
+
+  /* In a single ball game, we should never get more than a couple switch hits in one execution loop.
+  *  For some reason we have seen bursts of every switch getting triggered and haven't been able to 
+  *  isolate the root cause in the hardware or RPU pin code. So we handle the case here. */
+  if (SwitchStackCount() >= SWITCH_STACK_MAX)
+  {
+    SwitchStackFirst = SwitchStackLast; // Clear the switch stack
   }
 }
 

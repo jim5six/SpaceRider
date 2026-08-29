@@ -14,7 +14,7 @@ in a zip file. Unzip and load files on the SD card.
 
 
 #  Custom Ruleset — Geiger Space Rider
-Version: **1.0.2**
+Version: **1.0.3**
 
 ## Primary Objective
 Complete all five **S-P-A-C-E** goals to activate **Station Shutdown Wizard Mode**.  

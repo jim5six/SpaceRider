@@ -18,8 +18,8 @@
 #include "SpaceRider.h"
 #include <EEPROM.h>
 
-#define GAME_MAJOR_VERSION 2025
-#define GAME_MINOR_VERSION 1
+#define GAME_MAJOR_VERSION 10
+#define GAME_MINOR_VERSION 3
 #define DEBUG_MESSAGES 1
 
 /*********************************************************************
